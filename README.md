@@ -26,6 +26,6 @@ I build web apps with React, Next.js and TypeScript, and style them with Tailwin
 <p align="center">
   <picture>
     <source media="(max-width: 1272px)" srcset="./contributions-compact.svg">
-    <img src="./contributions.svg" alt="3D chart of my GitHub contributions over the last year">
+    <img src="./contributions-wide.svg" alt="3D chart of my GitHub contributions over the last year">
   </picture>
 </p>

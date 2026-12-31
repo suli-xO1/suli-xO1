@@ -1,4 +1,4 @@
-"""Redraw contributions.svg, a 3D skyline of the public GitHub contribution calendar."""
+"""Redraw contributions-wide.svg, a 3D skyline of the public GitHub contribution calendar."""
 import re
 import urllib.request
 from datetime import date
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
     page = urllib.request.urlopen(request, timeout=30).read().decode()
     counts = parse(page)
-    charts = {"contributions.svg": draw(counts, WIDE), "contributions-compact.svg": draw(counts, COMPACT)}
+    charts = {"contributions-wide.svg": draw(counts, WIDE), "contributions-compact.svg": draw(counts, COMPACT)}
     for name, chart in charts.items():
         with open(name, "w", encoding="utf-8", newline="\n") as f:
             f.write(chart)
