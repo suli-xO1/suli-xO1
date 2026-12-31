@@ -11,3 +11,11 @@
 ---
 
 # 🔭 Projects & Highlights
+
+Web apps built with HTML, CSS and JavaScript:
+
+- [**Github-Finder**](https://github.com/suli-xO1/Github-Finder): look up any GitHub profile and its repositories through the GitHub API
+- [**Currency-Converter**](https://github.com/suli-xO1/Currency-Converter): convert between currencies in real time
+- [**Simple-Kanban-Board**](https://github.com/suli-xO1/Simple-Kanban-Board): drag and drop tasks between columns
+- [**Expense-Tracker**](https://github.com/suli-xO1/Expense-Tracker): track income, expenses and balance
+- [**Tip-Calculator**](https://github.com/suli-xO1/Tip-Calculator): work out the tip, the total and the split per person
