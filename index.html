@@ -163,7 +163,8 @@ canvas.addEventListener('keydown', e => {
 turn.addEventListener('input', () => { yaw = +turn.value; redraw(); });
 new ResizeObserver(redraw).observe(canvas);
 
-fetch('contributions.json', { cache: 'no-cache' })
+// Read from the repo: commits made by the daily job do not rebuild GitHub Pages.
+fetch('https://raw.githubusercontent.com/suli-xO1/suli-xO1/main/contributions.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
   .then(data => {
     const entries = Object.entries(data).sort(), most = Math.max(1, ...Object.values(data));
