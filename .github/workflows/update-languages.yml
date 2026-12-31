@@ -1,4 +1,4 @@
-name: Update languages card
+name: Update stats cards
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [update_languages.py, .github/workflows/update-languages.yml]
+    paths: [update_languages.py, update_heatmap.py, .github/workflows/update-languages.yml]
 
 permissions:
   contents: write
@@ -17,10 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 update_languages.py
-      - name: Commit if the card changed
+      - run: python3 update_heatmap.py
+        if: ${{ !cancelled() }}    # one source failing should not block the other
+      - name: Commit if a card changed
+        if: ${{ !cancelled() }}
         run: |
-          git diff --quiet languages.svg && exit 0
+          git diff --quiet languages.svg contributions.svg && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update languages card" languages.svg
+          git commit -m "Update stats cards" languages.svg contributions.svg
           git push
