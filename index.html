@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributions · Sulaiman Sufian</title>
+<meta name="description" content="An interactive 3D view of Sulaiman Sufian's GitHub contributions over the last year.">
+<meta name="theme-color" content="#0a0c12">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { color-scheme: dark; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: #0a0c12; color: #a3aabf; font: 16px/1.5 "Segoe UI", "Helvetica Neue", Roboto, Ubuntu, Arial, sans-serif; }
+  header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding: 28px clamp(20px, 4vw, 56px); }
+  header { align-items: flex-start; }
+  footer { align-items: center; }
+  h1 { font-size: 16px; font-weight: 400; }
+  h1 strong { display: block; font-size: clamp(36px, 6vw, 60px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: #f2f4ff; }
+  a { color: #9fb0ff; text-underline-offset: 3px; }
+  a:hover { color: #f2f4ff; }
+  main { position: relative; flex: 1; min-height: 300px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  :focus-visible { outline: 2px solid #9fb0ff; outline-offset: -2px; border-radius: 6px; }
+  #tip { position: absolute; left: 0; top: 0; padding: 8px 12px; border: 1px solid #2a3047; border-radius: 10px; background: #141826; color: #a3aabf; font-size: 14px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+  #tip:empty { display: none; }
+  #tip strong { display: block; color: #f2f4ff; font-size: 16px; font-weight: 600; }
+  label { display: flex; align-items: center; gap: 12px; }
+  input { width: min(260px, 50vw); height: 32px; accent-color: #5b78ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="total">Loading contributions</h1>
+  <a href="https://github.com/suli-xO1">Sulaiman Sufian on GitHub</a>
+</header>
+<main>
+  <canvas id="view" tabindex="0" role="application" aria-label="3D contribution chart. Use the arrow keys to move between days."></canvas>
+  <div id="tip" role="status"></div>
+</main>
+<footer>
+  <p>Hover or tap a day. Drag to turn.</p>
+  <label>Turn <input id="turn" type="range" min="-180" max="180" step="1"></label>
+</footer>
+<script>
+const canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip'), turn = document.getElementById('turn'), heading = document.getElementById('total');
+const STOPS = [[30, 36, 58], [67, 96, 255], [236, 240, 255]];
+const TALLEST = 6, GAP = 0.42;  // in cells: tallest block, half width of a block
+let days = [], weeks = 0, yaw = -24, pitch = 42, picked = null, frame = 0, project;
+
+const format = (date, options) => date.toLocaleDateString('en', { ...options, timeZone: 'UTC' });
+const redraw = () => { frame ||= requestAnimationFrame(draw); };
+
+function color(tint, shade) {
+  const v = tint * 2, i = Math.min(Math.floor(v), 1);
+  return `rgb(${STOPS[i].map((a, k) => Math.round((a + (STOPS[i + 1][k] - a) * (v - i)) * shade))})`;
+}
+
+function draw() {
+  frame = 0;
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio || 1;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!days.length) return;
+
+  const a = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
+  const cos = Math.cos(a), sin = Math.sin(a), flat = Math.sin(p), up = Math.cos(p);
+  // Fit the whole field, with room for the month names.
+  const spanX = weeks * Math.abs(cos) + 11 * Math.abs(sin), spanY = (weeks * Math.abs(sin) + 11 * Math.abs(cos)) * flat;
+  const s = Math.min((w - 48) / spanX, (h - 72) / (spanY + TALLEST * up), 34);
+  const cy = h / 2 + TALLEST * up * s / 2;
+  project = (x, y, z) => {
+    x -= (weeks - 1) / 2; y -= 3;
+    return [w / 2 + (x * cos - y * sin) * s, cy + (x * sin + y * cos) * flat * s - z * up * s];
+  };
+
+  const sx = sin > 0 ? GAP : -GAP, sy = cos > 0 ? GAP : -GAP;  // the two sides facing the viewer
+  const shadeX = 0.5 + 0.14 * Math.sign(sx) * cos, shadeY = 0.5 - 0.14 * Math.sign(sy) * sin;  // lit from the right
+  days.sort((m, n) => (m.week * sin + m.day * cos) - (n.week * sin + n.day * cos));  // far to near
+  for (const d of days) {
+    const x = d.week, y = d.day, z = d.tall, q = (i, j, k) => project(x + i, y + j, k);
+    d.faces = [
+      [q(sx, -GAP, z), q(sx, GAP, z), q(sx, GAP, 0), q(sx, -GAP, 0)],
+      [q(-GAP, sy, z), q(GAP, sy, z), q(GAP, sy, 0), q(-GAP, sy, 0)],
+      [q(-GAP, -GAP, z), q(GAP, -GAP, z), q(GAP, GAP, z), q(-GAP, GAP, z)],
+    ].map((points, i) => {
+      const path = new Path2D();
+      points.forEach(([px, py]) => path.lineTo(px, py));
+      path.closePath();
+      ctx.fillStyle = color(d.tint, [shadeX, shadeY, 1][i]);
+      ctx.fill(path);
+      if (d === picked) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(path); }
+      return path;
+    });
+  }
+
+  ctx.fillStyle = '#a3aabf'; ctx.font = '13px "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let last = null;
+  for (const m of days.filter(d => d.date.getUTCDate() === 1).sort((m, n) => m.week - n.week)) {
+    const at = project(m.week, cos > 0 ? 8.2 : -2.2, 0);
+    if (last && Math.hypot(at[0] - last[0], (at[1] - last[1]) * 2) < 34) continue;
+    ctx.fillText(format(m.date, { month: 'short' }), at[0], at[1] + 6);
+    last = at;
+  }
+  placeTip(w);
+}
+
+function placeTip(w) {
+  if (!picked) return;
+  const [x, y] = project(picked.week, picked.day, picked.tall);
+  const left = Math.max(8, Math.min(w - tip.offsetWidth - 8, x - tip.offsetWidth / 2));
+  const top = Math.max(0, y - tip.offsetHeight - 16);
+  tip.style.transform = `translate(${left}px, ${top}px)`;
+}
+
+function pick(day) {
+  if (day === picked) return;
+  picked = day;
+  tip.replaceChildren();
+  if (day) {
+    const count = document.createElement('strong');
+    count.textContent = day.count ? `${day.count.toLocaleString('en')} contribution${day.count > 1 ? 's' : ''}` : 'No contributions';
+    tip.append(count, format(day.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+  }
+  redraw();
+}
+
+function dayAt(event) {
+  const box = canvas.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const x = (event.clientX - box.left) * dpr, y = (event.clientY - box.top) * dpr;
+  return days.findLast(d => d.faces?.some(path => ctx.isPointInPath(path, x, y))) || null;  // nearest is drawn last
+}
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return pick(dayAt(e));
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+  drag.moved = true;
+  pick(null);
+  yaw = ((drag.yaw - dx * 0.35 + 180) % 360 + 360) % 360 - 180;
+  if (e.pointerType === 'mouse') pitch = Math.max(15, Math.min(75, drag.pitch + dy * 0.25));
+  turn.value = yaw;
+  redraw();
+});
+canvas.addEventListener('pointerup', e => { if (drag && !drag.moved) pick(dayAt(e)); drag = null; });
+canvas.addEventListener('pointercancel', () => { drag = null; });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) pick(null); });
+canvas.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return pick(null);
+  const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const index = picked ? picked.index + step : days.length - 1;
+  pick(days.find(d => d.index === index) || picked);
+});
+turn.addEventListener('input', () => { yaw = +turn.value; redraw(); });
+new ResizeObserver(redraw).observe(canvas);
+
+fetch('contributions.json', { cache: 'no-cache' })
+  .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
+  .then(data => {
+    const entries = Object.entries(data).sort(), most = Math.max(1, ...Object.values(data));
+    const offset = new Date(entries[0][0] + 'T00:00Z').getUTCDay();  // weeks start on Sunday
+    days = entries.map(([iso, count], index) => ({
+      index, count, date: new Date(iso + 'T00:00Z'),
+      week: Math.floor((index + offset) / 7), day: (index + offset) % 7,
+      tall: count ? 0.15 + TALLEST * Math.sqrt(count / most) : 0.1,
+      tint: count ? 0.1 + 0.9 * Math.log1p(count) / Math.log1p(most) : 0,
+    }));
+    weeks = days.at(-1).week + 1;
+    if (innerWidth < innerHeight) yaw = -72;  // tall screens: run the year up the page
+    turn.value = yaw;
+    const total = document.createElement('strong');
+    total.textContent = entries.reduce((sum, [, n]) => sum + n, 0).toLocaleString('en');
+    heading.replaceChildren(total, 'contributions in the last year');
+    redraw();
+  })
+  .catch(() => { heading.textContent = 'The contribution data could not be loaded. Try again in a few minutes.'; });
+</script>
+</body>
+</html>

@@ -1,4 +1,8 @@
-"""Redraw contributions-wide.svg, a 3D skyline of the public GitHub contribution calendar."""
+"""Redraw contributions-wide.svg, a 3D skyline of the public GitHub contribution calendar.
+
+Also saves contributions.json, which the interactive version (index.html) reads.
+"""
+import json
 import re
 import urllib.request
 from datetime import date
@@ -92,3 +96,5 @@ if __name__ == "__main__":
     for name, chart in charts.items():
         with open(name, "w", encoding="utf-8", newline="\n") as f:
             f.write(chart)
+    with open("contributions.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump({day.isoformat(): count for day, count in counts.items()}, f, indent=0)
