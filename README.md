@@ -24,8 +24,8 @@ I build web apps with React, Next.js and TypeScript, and style them with Tailwin
 </p>
 
 <p align="center">
-  <picture>
+  <a href="https://suli-xo1.github.io/suli-xO1/"><picture>
     <source media="(max-width: 1272px)" srcset="./contributions-compact.svg">
-    <img src="./contributions-wide.svg" alt="3D chart of my GitHub contributions over the last year">
-  </picture>
+    <img src="./contributions-wide.svg" alt="3D chart of my GitHub contributions over the last year. Open the interactive version.">
+  </picture></a>
 </p>
