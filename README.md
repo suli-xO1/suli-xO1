@@ -5,7 +5,7 @@
   <a href="https://x.com/suli_xO1"><img src="./icons/x.svg" width="44" alt="X"></a>&nbsp;
   <a href="https://www.instagram.com/suli_xo1/"><img src="./icons/instagram.svg" width="44" alt="Instagram"></a>&nbsp;
   <a href="https://www.facebook.com/sulixO1/"><img src="./icons/facebook.svg" width="44" alt="Facebook"></a>&nbsp;
-  <img src="./icons/discord.svg" width="44" alt="Discord: suli_man" title="Discord: suli_man">
+  <a href="https://discord.com/users/917857341444096031"><img src="./icons/discord.svg" width="44" alt="Discord"></a>
 </p>
 
 <p align="center"><img src="https://hits.sh/github.com/suli-xO1.svg?style=flat&label=Profile%20visited&color=141826&labelColor=141826" height="30" alt="Profile visited"></p>
