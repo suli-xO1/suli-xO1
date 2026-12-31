@@ -18,9 +18,14 @@ I build web apps with React, Next.js and TypeScript, and style them with Tailwin
 
 ## GitHub stats
 
-<img src="./contributions.svg" width="100%" alt="3D chart of my GitHub contributions over the last year">
-
 <p align="center">
   <img src="https://streak-stats.demolab.com/?user=suli-xO1&hide_border=true&background=0a0c12&ring=5b78ff&fire=5b78ff&currStreakLabel=8ea2ff&currStreakNum=f2f4ff&sideNums=f2f4ff&sideLabels=c3c8d8&dates=8f96ab&stroke=262b3b" width="410" alt="Total contributions, current streak and longest streak">
   <img src="./languages.svg" width="410" alt="Languages by coding time, led by TypeScript and HTML">
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 1272px)" srcset="./contributions-compact.svg">
+    <img src="./contributions.svg" alt="3D chart of my GitHub contributions over the last year">
+  </picture>
 </p>
